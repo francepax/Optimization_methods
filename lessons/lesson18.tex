@@ -1,0 +1,753 @@
+\section{Lesson 18 --- 03/12/2026}
+
+The auxiliary problems of the previous lesson allow us to check whether a given point is a minimum or a weak minimum. We now look for optimality conditions based on the gradients of the objectives, which extend the first-order conditions of scalar optimization to the multiobjective case.
+
+\subsection{First-order optimality conditions: unconstrained problems}
+
+Consider an unconstrained multiobjective problem
+\[
+\begin{cases}
+\min f(x) = (f_1(x), f_2(x), \dots, f_s(x))\\
+x \in \R^n
+\end{cases}
+\tag{$P_u$}
+\]
+where $f_i$ is continuously differentiable for any $i = 1, \dots, s$.
+
+\begin{remark}
+If $x^*$ is a weak minimum of ($P_u$), then the system
+\[
+\begin{cases}
+\nabla f_i(x^*)^T d < 0, & i = 1, \dots, s\\
+d \in \R^n
+\end{cases}
+\tag{$S_1$}
+\]
+is impossible.
+\end{remark}
+
+\begin{proposition}[Necessary optimality condition]\label{prop:mo-nec-unc}
+If $x^*$ is a weak minimum of ($P_u$), then there exists $\theta^* \in \R^s$ such that $(x^*, \theta^*)$ is a solution of the system
+\[
+\begin{cases}
+\displaystyle \sum_{i=1}^{s} \theta_i \nabla f_i(x) = 0\\
+\displaystyle \theta \ge 0,\ \sum_{i=1}^{s} \theta_i = 1\\
+x \in \R^n.
+\end{cases}
+\tag{S}
+\]
+\end{proposition}
+\begin{proof}
+By the previous remark the system ($S_1$) is impossible. Let
+\[
+\Gamma := \{u \in \R^s : u_i = \nabla f_i(x^*)^T d,\ d \in \R^n,\ i = 1, \dots, s\}.
+\]
+Then the impossibility of ($S_1$) is equivalent to
+\[
+\Gamma \cap (-\operatorname{int}(\R^s_+)) = \emptyset.
+\]
+Since $\Gamma$ and $-\operatorname{int}(\R^s_+)$ are disjoint convex sets, there exists a hyperplane of equation $\langle \theta, u \rangle = 0$, with $\theta \in \R^s_+$, $\theta \ne 0$, which separates them, i.e.,
+\[
+\langle \theta, u \rangle \ge 0 \quad \forall\, u \in \Gamma, \qquad \langle \theta, u \rangle \le 0 \quad \forall\, u \in -\operatorname{int}(\R^s_+).
+\]
+The first inequality can be written as
+\[
+\sum_{i=1}^{s} \theta_i \nabla f_i(x^*)^T d \ge 0 \quad \forall\, d \in \R^n.
+\]
+Since $d$ is arbitrary (we can replace $d$ with $-d$), we have
+\[
+\sum_{i=1}^{s} \theta_i \nabla f_i(x^*) = 0
+\]
+and, setting
+\[
+\theta^* = \frac{\theta}{\sum_{i=1}^{s} \theta_i},
+\]
+we obtain that system (S) is fulfilled.
+\end{proof}
+
+As in the scalar case, under convexity assumptions the necessary condition becomes also sufficient. Moreover, the sign of the multipliers $\theta^*$ tells us whether we have a minimum or only a weak minimum.
+
+\begin{proposition}[Sufficient optimality condition]\label{prop:mo-suff-unc}
+Assume that the problem ($P_u$) is convex, i.e., $f_i$ is convex for any $i = 1, \dots, s$, and $(x^*, \theta^*)$ is a solution of the system (S). Then:
+\begin{itemize}
+    \item $x^*$ is a weak minimum of ($P_u$);
+    \item if, additionally, $\theta^* > 0$, then $x^*$ is a minimum of ($P_u$).
+\end{itemize}
+\end{proposition}
+\begin{proof}
+Consider the function
+\[
+L(\theta, x) := \sum_{i=1}^{s} \theta_i f_i(x), \qquad \theta \in \R^s_+.
+\]
+Since $f$ is convex, $L(\theta, \cdot)$ is convex, and
+\[
+\sum_{i=1}^{s} \theta_i^* \nabla f_i(x^*) = 0 \implies L(\theta^*, x^*) \le L(\theta^*, x) \quad \forall\, x \in \R^n,
+\]
+i.e.,
+\begin{equation}\label{eq:mo-suff-unc}
+\sum_{i=1}^{s} \theta_i^* \left(f_i(x^*) - f_i(x)\right) \le 0 \quad \forall\, x \in \R^n.
+\end{equation}
+As $\theta^* \in \R^s_+$ and $\theta^* \ne 0$, the system
+\[
+f(x^*) - f(x) > 0, \quad x \in \R^n,
+\]
+is impossible. In fact, if not, we would have
+\[
+\sum_{i=1}^{s} \theta_i^* \left(f_i(x^*) - f_i(x)\right) > 0 \quad \text{for some } x \in \R^n,
+\]
+which contradicts \eqref{eq:mo-suff-unc}. Therefore $x^*$ is a weak minimum of ($P_u$).
+
+Similarly, we can prove that if, additionally, $\theta^* > 0$, then $x^*$ is a minimum of ($P_u$). Indeed, $x^*$ is a minimum of ($P_u$) if the following system is impossible:
+\[
+\begin{aligned}
+f_i(x^*) - f_i(x) &\ge 0 && \text{for any } i = 1, \dots, s,\ i \ne j,\\
+f_j(x^*) - f_j(x) &> 0 && \text{for some } j \in \{1, \dots, s\}.
+\end{aligned}
+\]
+By contradiction, assume that it is possible for some $x$. Since $\theta^* > 0$, multiplying the $i$-th inequality by $\theta_i^*$ and summing all the inequalities we obtain
+\[
+\sum_{i=1}^{s} \theta_i^* \left(f_i(x^*) - f_i(x)\right) > 0,
+\]
+which contradicts \eqref{eq:mo-suff-unc}. Hence $x^*$ is a minimum of ($P_u$).
+\end{proof}
+
+\begin{example}\label{ex:mo-unc}
+Let us determine the set of weak minima of the following nonlinear multiobjective problem ($P_u$) exploiting the first-order optimality conditions:
+\[
+\begin{cases}
+\min \left(x_1^2 + x_2^2,\ (x_1 - 1)^2 + (x_2 - 1)^2\right)\\
+x \in \R^2.
+\end{cases}
+\]
+The problem is convex and differentiable, so system (S) provides a necessary and sufficient condition for a weak minimum. In this case system (S) becomes
+\[
+\begin{cases}
+\theta_1 (2x_1) + \theta_2\, 2(x_1 - 1) = 0\\
+\theta_1 (2x_2) + \theta_2\, 2(x_2 - 1) = 0\\
+\theta_1, \theta_2 \ge 0,\ \theta_1 + \theta_2 = 1
+\end{cases}
+\]
+i.e.,
+\[
+\begin{cases}
+x_1 (\theta_1 + \theta_2) - \theta_2 = 0\\
+x_2 (\theta_1 + \theta_2) - \theta_2 = 0\\
+\theta_1, \theta_2 \ge 0,\ \theta_1 + \theta_2 = 1
+\end{cases}
+\implies
+\begin{cases}
+x_1 = \theta_2\\
+x_2 = \theta_2\\
+0 \le \theta_2 \le 1.
+\end{cases}
+\]
+Therefore the set of weak minima is
+\[
+\operatorname{WMin}(P_u) = \{(x_1, x_2) : x_1 = x_2,\ 0 \le x_1 \le 1\}.
+\]
+\end{example}
+
+\begin{remark}[Exercise]
+Find the set of minima of the problem ($P_u$) defined in \cref{ex:mo-unc}. Notice that, by \cref{prop:mo-suff-unc},
+\[
+\{(x_1, x_2) : x_1 = x_2,\ 0 < x_1 < 1\} \subseteq \operatorname{Min}(P_u) \subseteq \operatorname{WMin}(P_u).
+\]
+We only need to check whether the points $(0,0)$ and $(1,1)$ are minima of ($P_u$). This can be done directly by exploiting the definition of minimum or by means of \cref{thm:mo-aux-min}.
+\end{remark}
+
+\subsection{First-order optimality conditions: constrained problems}
+
+We now add constraints to the problem. Consider a constrained multiobjective problem
+\[
+\begin{cases}
+\min f(x) = (f_1(x), f_2(x), \dots, f_s(x))\\
+x \in X := \{x \in \R^n : g_j(x) \le 0,\ j = 1, \dots, m,\ h_k(x) = 0,\ k = 1, \dots, p\}
+\end{cases}
+\tag{P}
+\]
+where $f_i$, $g_j$ and $h_k$ are continuously differentiable for any $i, j, k$.
+
+We briefly recall the Abadie constraint qualification introduced for scalar optimization problems.
+\begin{itemize}
+    \item The \g{tangent cone} at $x^* \in X$ is
+    \[
+    T_X(x^*) = \left\{d \in \R^n : \exists\, \{z_k\} \subset X,\ \exists\, \{t_k\} > 0,\ z_k \to x^*,\ t_k \to 0,\ \lim_{k \to \infty} \frac{z_k - x^*}{t_k} = d\right\}.
+    \]
+    \item $A(x^*) = \{j : g_j(x^*) = 0\}$ denotes the set of inequality constraints which are active at $x^* \in X$.
+    \item The set
+    \[
+    D(x^*) = \left\{d \in \R^n :
+    \begin{array}{ll}
+    d^T \nabla g_j(x^*) \le 0 & \forall\, j \in A(x^*)\\
+    d^T \nabla h_k(x^*) = 0 & \forall\, k = 1, \dots, p
+    \end{array}
+    \right\}
+    \]
+    is the \g{first-order feasible direction cone} at $x^* \in X$.
+\end{itemize}
+
+\begin{definition}[Abadie constraint qualification]
+We say that the \g{Abadie constraint qualification} (ACQ) holds at a point $x^* \in X$ if $T_X(x^*) = D(x^*)$.
+\end{definition}
+
+\begin{theorem}[Sufficient conditions for ACQ]
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+    \item (\s{Affine constraints}) If $g_j$ and $h_k$ are affine for all $j = 1, \dots, m$ and $k = 1, \dots, p$, then ACQ holds at any $x \in X$.
+    \item (\s{Slater condition for convex problems}) If $g_j$ are convex for all $j = 1, \dots, m$, $h_k$ are affine for all $k = 1, \dots, p$ and there exists $\bar x \in X$ such that $g(\bar x) < 0$ and $h(\bar x) = 0$, then ACQ holds at any $x \in X$.
+    \item (\s{Linear independence of the gradients of active constraints}) If $x^* \in X$ and the vectors
+    \[
+    \begin{cases}
+    \nabla g_j(x^*) & \text{for } j \in A(x^*)\\
+    \nabla h_k(x^*) & \text{for } k = 1, \dots, p
+    \end{cases}
+    \]
+    are linearly independent, then ACQ holds at $x^*$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[KKT necessary optimality conditions]
+If $x^*$ is a weak minimum of (P) and ACQ holds at $x^*$, then there exist $\theta^* \in \R^s$, $\lambda^* \in \R^m$ and $\mu^* \in \R^p$ such that $(x^*, \theta^*, \lambda^*, \mu^*)$ solves the KKT system
+\begin{equation}\label{eq:mo-kkt}
+\begin{cases}
+\displaystyle \sum_{i=1}^{s} \theta_i \nabla f_i(x) + \sum_{j=1}^{m} \lambda_j \nabla g_j(x) + \sum_{k=1}^{p} \mu_k \nabla h_k(x) = 0\\
+\displaystyle \theta \ge 0,\ \sum_{i=1}^{s} \theta_i = 1\\
+\lambda \ge 0\\
+\lambda_j\, g_j(x) = 0 & \forall\, j = 1, \dots, m\\
+g(x) \le 0,\ h(x) = 0.
+\end{cases}
+\end{equation}
+\end{theorem}
+
+\begin{remark}
+For an unconstrained problem, i.e., $X = \R^n$, the KKT system \eqref{eq:mo-kkt} reduces to system (S).
+\end{remark}
+
+The proof of the KKT conditions follows the same steps as in the scalar case: we first show that there is no direction in the tangent cone along which all the objectives decrease.
+
+\subsubsection{Necessary optimality conditions}
+
+\begin{theorem}
+If $x^*$ is a weak minimum of (P), then the system
+\[
+\begin{cases}
+\nabla f_i(x^*)^T d < 0, & i = 1, \dots, s\\
+d \in T_X(x^*)
+\end{cases}
+\]
+has no solutions.
+\end{theorem}
+\begin{proof}
+By contradiction, assume that there exists $d \in T_X(x^*)$ such that $\nabla f_i(x^*)^T d < 0$ for $i = 1, \dots, s$. Take the sequences $\{z_k\} \subseteq X$ and $\{t_k\} > 0$ such that $\lim_{k \to \infty} (z_k - x^*)/t_k = d$. Then $z_k = x^* + t_k d + o(t_k)$, where $o(t_k)/t_k \to 0$. Let $i \in \{1, \dots, s\}$. The first-order approximation of $f_i$ gives
+\[
+f_i(z_k) = f_i(x^*) + t_k \nabla f_i(x^*)^T d + o(t_k),
+\]
+thus there is $\bar k \in \mathbb{N}$ such that
+\[
+\frac{f_i(z_k) - f_i(x^*)}{t_k} = \nabla f_i(x^*)^T d + \frac{o(t_k)}{t_k} < 0 \quad \forall\, k > \bar k,\ \forall\, i = 1, \dots, s,
+\]
+i.e., $f_i(z_k) < f_i(x^*)$ for all $k > \bar k$ and every $i = 1, \dots, s$, which is impossible because $x^*$ is a weak minimum of (P).
+\end{proof}
+
+\begin{corollary}
+If $x^*$ is a weak minimum of (P) and ACQ holds at $x^*$, then the system
+\[
+\begin{cases}
+v^T \nabla f_i(x^*) < 0, & i = 1, \dots, s\\
+v^T \nabla g_j(x^*) \le 0, & j \in A(x^*)\\
+v^T \nabla h_k(x^*) = 0, & k = 1, \dots, p\\
+v \in \R^n
+\end{cases}
+\tag{$S_1$}
+\]
+has no solutions.
+\end{corollary}
+\begin{proof}
+It is enough to observe that, if ACQ holds at $x^*$, then
+\[
+T_X(x^*) = D(x^*) = \left\{v \in \R^n :
+\begin{array}{ll}
+v^T \nabla g_j(x^*) \le 0 & \forall\, j \in A(x^*)\\
+v^T \nabla h_k(x^*) = 0 & \forall\, k = 1, \dots, p
+\end{array}
+\right\}. \qedhere
+\]
+\end{proof}
+
+Finally, by means of a theorem of the alternative (similarly to the proof of \cref{prop:mo-nec-unc}), it is possible to show that the impossibility of system ($S_1$) implies that the KKT system is possible, i.e., there exist $\theta^* \in \R^s$, $\lambda^* \in \R^m$ and $\mu^* \in \R^p$ such that $(x^*, \theta^*, \lambda^*, \mu^*)$ solves system \eqref{eq:mo-kkt}.
+
+\subsubsection{Sufficient optimality conditions}
+
+If (P) is a convex problem, then the KKT conditions are also sufficient for optimality, and again strictly positive multipliers $\theta^*$ detect minima.
+
+\begin{theorem}
+Assume that $f_i$ and $g_j$ are convex for $i = 1, \dots, s$, $j = 1, \dots, m$, and $h_k$ are affine for $k = 1, \dots, p$.
+\begin{itemize}
+    \item If $(x^*, \theta^*, \lambda^*, \mu^*)$ solves the KKT system, then $x^*$ is a weak minimum of (P).
+    \item If $(x^*, \theta^*, \lambda^*, \mu^*)$ solves the KKT system with $\theta^* > 0$, then $x^*$ is a minimum of (P).
+\end{itemize}
+\end{theorem}
+
+When some $\theta_i^*$ is zero, the following result can be used to detect minima.
+
+\begin{proposition}\label{prop:mo-unique-fk}
+If $x^*$ is the unique global minimum of the function $f_k$ on the set $X$ for some $k \in \{1, \dots, s\}$, then $x^*$ is a minimum of (P).
+\end{proposition}
+\begin{proof}
+It is enough to notice that $f_k(x^*) < f_k(x)$ for all $x \in X$, $x \ne x^*$, and that this inequality implies the impossibility of the system
+\[
+\begin{cases}
+f_i(x^*) \ge f_i(x) & \text{for any } i = 1, \dots, s\\
+f_j(x^*) > f_j(x) & \text{for some } j \in \{1, \dots, s\}\\
+x \in X,
+\end{cases}
+\]
+i.e., $x^*$ is a minimum of (P).
+\end{proof}
+
+\begin{example}\label{ex:mo-kkt}
+Consider the nonlinear multiobjective problem
+\[
+\begin{cases}
+\min (x_1 + x_2,\ -x_1 + x_2)\\
+x_1^2 + x_2^2 - 1 \le 0.
+\end{cases}
+\]
+\begin{enumerate}[label=(\alph*)]
+    \item Find the set of weak minima by solving the KKT system.
+    \item Find the set of minima.
+\end{enumerate}
+
+(a) The problem is convex and differentiable and ACQ holds at any $x \in X$ (Slater condition), so the KKT system provides a necessary and sufficient condition for a weak minimum. The KKT system is
+\[
+\begin{cases}
+\theta_1 - \theta_2 + 2\lambda x_1 = 0\\
+\theta_1 + \theta_2 + 2\lambda x_2 = 0\\
+\lambda (x_1^2 + x_2^2 - 1) = 0\\
+\theta_1, \theta_2 \ge 0,\ \theta_1 + \theta_2 = 1,\ \lambda \ge 0\\
+x_1^2 + x_2^2 - 1 \le 0.
+\end{cases}
+\]
+Consider the case $\lambda = 0$. Then the system becomes
+\[
+\begin{cases}
+\theta_1 - \theta_2 = 0\\
+\theta_1 + \theta_2 = 0\\
+\theta_1, \theta_2 \ge 0,\ \theta_1 + \theta_2 = 1\\
+x_1^2 + x_2^2 - 1 \le 0,
+\end{cases}
+\]
+which is impossible, since the first two equations imply $\theta_1 = \theta_2 = 0$, which contradicts $\theta_1 + \theta_2 = 1$.
+
+Then $\lambda \ne 0$ and the system becomes
+\[
+\begin{cases}
+\theta_1 - \theta_2 + 2\lambda x_1 = 0\\
+\theta_1 + \theta_2 + 2\lambda x_2 = 0\\
+x_1^2 + x_2^2 - 1 = 0\\
+\theta_1, \theta_2 \ge 0,\ \theta_1 + \theta_2 = 1,\ \lambda \ge 0.
+\end{cases}
+\]
+Hence
+\[
+x_1 = \frac{\theta_2 - \theta_1}{2\lambda} = \frac{1 - 2\theta_1}{2\lambda}, \qquad x_2 = -\frac{\theta_1 + \theta_2}{2\lambda} = -\frac{1}{2\lambda}.
+\]
+Substituting $x_1$ and $x_2$ in the third equation yields
+\[
+(1 - 2\theta_1)^2 + 1 = 4\lambda^2,
+\]
+so that
+\[
+\lambda = \frac{1}{2}\sqrt{(1 - 2\theta_1)^2 + 1}, \qquad 0 \le \theta_1 \le 1.
+\]
+We obtain
+\[
+\operatorname{WMin}(P) = \left\{(x_1, x_2) : x_1 = \frac{1 - 2\theta_1}{\sqrt{(1 - 2\theta_1)^2 + 1}},\ x_2 = -\frac{1}{\sqrt{(1 - 2\theta_1)^2 + 1}},\ 0 \le \theta_1 \le 1\right\}.
+\]
+
+(b) The subset of weak minima with $0 < \theta_1 < 1$ is also a set of minima, since $\theta_1, \theta_2 > 0$. We need to investigate the cases $\theta_1 = 0$ and $\theta_1 = 1$, which correspond to the points
+\[
+\bar x = \left(\frac{\sqrt 2}{2}, -\frac{\sqrt 2}{2}\right), \qquad \hat x = \left(-\frac{\sqrt 2}{2}, -\frac{\sqrt 2}{2}\right).
+\]
+In these cases the KKT conditions collapse to the necessary and sufficient optimality conditions for the problems
+\[
+\min_{x \in X} (-x_1 + x_2), \qquad \min_{x \in X} (x_1 + x_2),
+\]
+so that $\bar x$ is the unique global minimum of the first problem and $\hat x$ is the unique global minimum of the second one. By \cref{prop:mo-unique-fk}, $\bar x$ and $\hat x$ are also minima of the given problem.
+\end{example}
+
+\subsection{Scalarization method}
+
+The optimality conditions above involve a convex combination $\sum_i \theta_i \nabla f_i$ of the gradients of the objectives. This suggests a method to compute minima and weak minima: minimize a weighted sum of the objectives, which is a scalar optimization problem.
+
+Consider the vector optimization problem
+\[
+\begin{cases}
+\min f(x) = (f_1(x), \dots, f_s(x))\\
+x \in X
+\end{cases}
+\tag{P}
+\]
+with the geometric constraint $x \in X$, and define a vector of \g{weights} associated with the objectives:
+\[
+\alpha = (\alpha_1, \dots, \alpha_s) \ge 0 \quad \text{such that} \quad \sum_{i=1}^{s} \alpha_i = 1.
+\]
+We associate with (P) the scalar optimization problem
+\[
+\begin{cases}
+\displaystyle \min \sum_{i=1}^{s} \alpha_i f_i(x)\\
+x \in X
+\end{cases}
+\tag{$P_\alpha$}
+\]
+called the \g{scalarized problem}. Let $S_\alpha$ be the set of optimal solutions of ($P_\alpha$).
+
+\begin{theorem}\label{thm:scal}
+\[
+\bigcup_{\alpha \ge 0} S_\alpha \subseteq \{\text{weak minima of (P)}\}, \qquad \bigcup_{\alpha > 0} S_\alpha \subseteq \{\text{minima of (P)}\}.
+\]
+\end{theorem}
+\begin{proof}
+Consider the function $\psi(\alpha, x) = \sum_{i=1}^{s} \alpha_i f_i(x)$ and let $x^* \in S_\alpha$. Then
+\[
+\psi(\alpha, x^*) \le \psi(\alpha, x) \quad \forall\, x \in X,
+\]
+i.e.,
+\[
+\sum_{i=1}^{s} \alpha_i \left(f_i(x^*) - f_i(x)\right) \le 0 \quad \forall\, x \in X.
+\]
+As $\alpha \in \R^s_+$ and $\alpha \ne 0$, the system
+\[
+f_i(x^*) - f_i(x) > 0, \quad i = 1, \dots, s, \quad x \in X,
+\]
+is impossible and $x^*$ is a weak minimum of (P).
+
+Similarly, we can prove that if, additionally, $\alpha > 0$, then $x^*$ is a minimum of (P).
+\end{proof}
+
+In general, solving ($P_\alpha$) for every possible choice of $\alpha$ does not allow us to find all the minima and weak minima.
+
+\begin{example}
+Consider the problem
+\[
+\begin{cases}
+\min (x_1, x_2)\\
+x_1^2 + x_2^2 - 4 \le 0\\
+-x_1^2 - x_2^2 + 1 \le 0\\
+x_1 \ge 0,\ x_2 \ge 0.
+\end{cases}
+\]
+We have
+\[
+\bigcup_{\alpha \ge 0} S_\alpha = \{(0, x_2) : x_2 \in [1, 2]\} \cup \{(x_1, 0) : x_1 \in [1, 2]\},
+\]
+while
+\[
+\{\text{weak minima of (P)}\} = \{(0, x_2) : x_2 \in [1, 2]\} \cup \{(x_1, 0) : x_1 \in [1, 2]\} \cup \{x \in \R^2_+ : x_1^2 + x_2^2 = 1\}.
+\]
+Furthermore,
+\[
+\bigcup_{\alpha > 0} S_\alpha = \{(0, 1), (1, 0)\},
+\]
+while
+\[
+\{\text{minima of (P)}\} = \{x \in \R^2_+ : x_1^2 + x_2^2 = 1\}.
+\]
+\end{example}
+
+In this example the feasible set is not convex. Under convexity assumptions the scalarization method finds all the weak minima.
+
+\subsubsection{The convex case}
+
+\begin{theorem}\label{thm:scal-convex}
+Assume that $X$ is a convex set and that $f_i$ are convex on $X$ for $i = 1, \dots, s$. Then
+\[
+\{\text{weak minima of (P)}\} = \bigcup_{\alpha \ge 0} S_\alpha.
+\]
+\end{theorem}
+\begin{proof}
+By \cref{thm:scal}, we only have to prove the inclusion
+\[
+\bigcup_{\alpha \ge 0} S_\alpha \supseteq \{\text{weak minima of (P)}\}.
+\]
+Let $x^*$ be a weak minimum of (P). Then the system
+\[
+f(x^*) - f(x) > 0, \quad x \in X,
+\]
+is impossible or, equivalently,
+\[
+(f(x^*) - f(X)) \cap \operatorname{int}(\R^s_+) = \emptyset.
+\]
+The previous condition can be proved to be equivalent to
+\[
+(f(x^*) - (f(X) + \R^s_+)) \cap \operatorname{int}(\R^s_+) = \emptyset.
+\]
+Since $f$ is convex and $X$ is convex, the set $f(X) + \R^s_+$ can be proved to be convex and, consequently, the set $\Gamma := f(x^*) - (f(X) + \R^s_+)$ is convex. Since $\Gamma$ and $\operatorname{int}(\R^s_+)$ are disjoint convex sets, there exists a hyperplane of equation $\langle \theta, u \rangle = 0$, with $\theta \in \R^s_+$, $\theta \ne 0$, which separates them, i.e.,
+\[
+\langle \theta, u \rangle \le 0 \quad \forall\, u \in \Gamma, \qquad \langle \theta, u \rangle > 0 \quad \forall\, u \in \operatorname{int}(\R^s_+).
+\]
+In particular, the first inequality implies that
+\[
+\langle \theta, f(x^*) - f(x) \rangle \le 0 \quad \forall\, x \in X
+\]
+and, setting
+\[
+\alpha = \frac{\theta}{\sum_{i=1}^{s} \theta_i},
+\]
+we obtain that $x^* \in S_\alpha$.
+\end{proof}
+
+\subsubsection{The linear case}
+
+\begin{theorem}
+Let (P) be linear, i.e., $f_i$ are linear for $i = 1, \dots, s$ and $X$ is a polyhedron. Then
+\[
+\{\text{weak minima of (P)}\} = \bigcup_{\alpha \ge 0} S_\alpha, \qquad \{\text{minima of (P)}\} = \bigcup_{\alpha > 0} S_\alpha.
+\]
+\end{theorem}
+\begin{proof}
+The first assertion is a consequence of \cref{thm:scal-convex}. We omit the proof of the second assertion.
+\end{proof}
+
+The next example shows that the second assertion of the previous theorem does not hold for a nonlinear convex problem.
+
+\begin{example}\label{ex:scal-nonlin}
+Consider the nonlinear convex multiobjective problem
+\[
+\begin{cases}
+\min (x_1,\ x_1^2 + x_2^2 - 4x_1)\\
+(x_1, x_2) \in \R^2.
+\end{cases}
+\]
+The scalarized problem ($P_\alpha$) is
+\[
+\begin{cases}
+\min \alpha_1 x_1 + (1 - \alpha_1)(x_1^2 + x_2^2 - 4x_1) =: \psi_\alpha(x)\\
+(x_1, x_2) \in \R^2
+\end{cases}
+\]
+where $0 \le \alpha_1 \le 1$. $\psi_\alpha$ is convex, so the optimal points coincide with the solutions of
+\[
+\nabla \psi_\alpha(x_1, x_2) = \begin{pmatrix} 2x_1(1 - \alpha_1) - 4 + 5\alpha_1\\ 2x_2(1 - \alpha_1) \end{pmatrix} = \begin{pmatrix} 0\\ 0 \end{pmatrix},
+\]
+i.e.,
+\[
+(x_1, x_2) = \left(\frac{4 - 5\alpha_1}{2(1 - \alpha_1)},\ 0\right), \qquad 0 \le \alpha_1 < 1.
+\]
+For $\alpha_1 = 1$ the scalarized problem $\min x_1$ has no optimal solution. We obtain
+\begin{itemize}
+    \item the set of weak minima of (P) $= \{(x_1, x_2) : x_1 \le 2,\ x_2 = 0\}$;
+    \item the set of minima of (P) $\supseteq \{(x_1, x_2) : x_1 < 2,\ x_2 = 0\}$ (obtained with $0 < \alpha_1 < 1$).
+\end{itemize}
+It remains to consider the case $\alpha_1 = 0$, which corresponds to the point $(2, 0)$. Notice that $(2, 0)$ is the unique minimum point of the function $f_2(x_1, x_2) = x_1^2 + x_2^2 - 4x_1$. By \cref{prop:mo-unique-fk} it is a minimum of (P).
+\end{example}
+
+\begin{example}
+Consider the linear multiobjective problem
+\[
+\begin{cases}
+\min (x_1 - x_2,\ x_1 + x_2)\\
+-2x_1 + x_2 \le 0\\
+-x_1 - x_2 \le 0\\
+5x_1 - x_2 \le 6.
+\end{cases}
+\]
+Find the set of minima and weak minima by means of the scalarization method.
+
+The scalarized problem ($P_\alpha$) is
+\[
+\begin{cases}
+\min \alpha_1 (x_1 - x_2) + \alpha_2 (x_1 + x_2)\\
+-2x_1 + x_2 \le 0\\
+-x_1 - x_2 \le 0\\
+5x_1 - x_2 \le 6.
+\end{cases}
+\]
+Recalling that $\alpha_1 + \alpha_2 = 1$, by eliminating $\alpha_2$ we obtain that ($P_\alpha$) is equivalent to the problem
+\[
+\begin{cases}
+\min \alpha_1 (x_1 - x_2) + (1 - \alpha_1)(x_1 + x_2) = x_1 + (1 - 2\alpha_1) x_2\\
+-2x_1 + x_2 \le 0\\
+-x_1 - x_2 \le 0\\
+5x_1 - x_2 \le 6
+\end{cases}
+\tag{$P_{\alpha_1}$}
+\]
+where $0 \le \alpha_1 \le 1$. For $0 < \alpha_1 < 1$ the optimal solutions of ($P_{\alpha_1}$) are the minima of the given problem. Recall that $\bigcup_{0 < \alpha_1 < 1} \operatorname{Sol}(P_{\alpha_1})$ is a union of faces of the polyhedron $X$.
+
+\begin{itemize}
+    \item For $0 < \alpha_1 < 0.75$ the optimal solution of ($P_{\alpha_1}$) is $x^* = (0, 0)$, with a nondegenerate dual solution $\lambda^*$, so $x^*$ is the unique optimal solution of ($P_{\alpha_1}$).
+    \item For $\alpha_1 = 0.75$ the optimal solution of ($P_{\alpha_1}$) is $x^* = (0, 0)$ with $\lambda^* = (0.5, 0, 0)$, which is \g{degenerate}, i.e., the number of strictly positive components of $\lambda^*$ is less than the dimension $n$ of the space where the problem is defined (here $n = 2$).
+
+    By the KKT conditions, all the solutions of ($P_{\alpha_1}$) solve the system
+    \[
+    \begin{cases}
+    \lambda_j^* (A_j x - b_j) = 0, & j = 1, \dots, m\\
+    Ax \le b
+    \end{cases}
+    \]
+    where $A_j$ denotes the $j$-th row of $A$ and $\lambda^*$ is any dual solution of ($P_{\alpha_1}$).
+    \item For $0.75 < \alpha_1 < 1$ the optimal solution of ($P_{\alpha_1}$) is $x^* = (2, 4)$, with a nondegenerate dual solution $\lambda^*$, so $x^*$ is the unique optimal solution of ($P_{\alpha_1}$).
+\end{itemize}
+We obtain
+\[
+\text{minima of (P)} = \bigcup_{0 < \alpha_1 < 1} \operatorname{Sol}(P_{\alpha_1}) = \left\{(x_1, x_2) :
+\begin{cases}
+-2x_1 + x_2 = 0\\
+-x_1 - x_2 \le 0\\
+5x_1 - x_2 \le 6
+\end{cases}
+\right\}.
+\]
+Considering the particular cases $\alpha_1 = 0$ and $\alpha_1 = 1$:
+\begin{itemize}
+    \item for $\alpha_1 = 0$ the optimal solution of ($P_{\alpha_1}$) is $x^* = (0, 0)$ with $\lambda^* = (0, 1, 0)$, which is degenerate;
+    \item for $\alpha_1 = 1$ the optimal solution of ($P_{\alpha_1}$) is $x^* = (2, 4)$ with $\lambda^* = (1.3333, 0, 0.3333)$, which is nondegenerate.
+\end{itemize}
+We obtain
+\[
+\text{weak minima of (P)} = \bigcup_{0 \le \alpha_1 \le 1} \operatorname{Sol}(P_{\alpha_1}) = \left\{(x_1, x_2) :
+\begin{cases}
+-2x_1 + x_2 = 0\\
+-x_1 - x_2 \le 0\\
+5x_1 - x_2 \le 6
+\end{cases}
+\right\}
+\cup
+\left\{(x_1, x_2) :
+\begin{cases}
+-2x_1 + x_2 \le 0\\
+-x_1 - x_2 = 0\\
+5x_1 - x_2 \le 6
+\end{cases}
+\right\}.
+\]
+\end{example}
+
+The next sufficient condition is useful for detecting minima of (P) by means of a scalarized problem.
+
+\begin{proposition}\label{prop:scal-unique}
+If $x^*$ is the unique global minimum of ($P_\alpha$) for some $\alpha \in \R^s_+ \setminus \{0\}$, then $x^*$ is a minimum of (P).
+\end{proposition}
+\begin{proof}
+Consider the function $L(\alpha, x) = \sum_{i=1}^{s} \alpha_i f_i(x)$ and let $x^* \in S_\alpha$. Since $x^*$ is the unique global minimum,
+\[
+\sum_{i=1}^{s} \alpha_i \left(f_i(x^*) - f_i(x)\right) < 0 \quad \forall\, x \in X,\ x \ne x^*.
+\]
+By contradiction, assume that $x^*$ is not a minimum of (P). Then the system
+\[
+\begin{cases}
+f_i(x^*) \ge f_i(x) & \text{for any } i = 1, \dots, s,\ i \ne j\\
+f_j(x^*) > f_j(x) & \text{for some } j \in \{1, \dots, s\}\\
+x \in X
+\end{cases}
+\]
+admits a solution $\hat x \ne x^*$. Multiplying the $i$-th inequality by $\alpha_i$ and summing all the inequalities we obtain
+\[
+\sum_{i=1}^{s} \alpha_i f_i(x^*) \ge \sum_{i=1}^{s} \alpha_i f_i(\hat x),
+\]
+which contradicts $L(\alpha, x^*) < L(\alpha, x)$ for all $x \in X$, $x \ne x^*$. Therefore $x^*$ is a minimum of (P).
+\end{proof}
+
+The previous proposition also allows us to obtain existence results for multiobjective optimization problems.
+
+\begin{example}
+Consider the nonlinear multiobjective problem
+\[
+\begin{cases}
+\min (x_1,\ x_1^2 + x_2^2 - 2x_1)\\
+-x_1 \le 0\\
+x_1 + x_2 \le 2.
+\end{cases}
+\tag{P}
+\]
+\begin{enumerate}[label=(\alph*)]
+    \item Does a minimum point exist?
+    \item Find the set of weak minima by means of the scalarization method.
+\end{enumerate}
+
+(a) Consider the scalarized problem ($P_{\alpha_1}$) with $\alpha_1 \ne 1$, i.e.,
+\[
+\begin{cases}
+\min \alpha_1 x_1 + (1 - \alpha_1)(x_1^2 + x_2^2 - 2x_1) =: \psi_{\alpha_1}(x)\\
+-x_1 \le 0\\
+x_1 + x_2 \le 2
+\end{cases}
+\]
+with $0 \le \alpha_1 < 1$. $\psi_{\alpha_1}$ is strongly convex, so ($P_{\alpha_1}$) admits a unique optimal solution, which by \cref{prop:scal-unique} is a minimum of (P).
+\end{example}
+
+\begin{example}
+Consider the nonlinear multiobjective problem
+\[
+\begin{cases}
+\min (x_1^2 + x_2^2 + 2x_1 - 4x_2,\ x_1^2 + x_2^2 - 6x_1 - 4x_2)\\
+-x_2 \le 0\\
+-2x_1 + x_2 \le 0\\
+2x_1 + x_2 \le 4.
+\end{cases}
+\]
+Find the set of minima and weak minima by means of the scalarization method.
+
+The scalarized problem ($P_\alpha$) is
+\[
+\begin{cases}
+\min \alpha_1 (x_1^2 + x_2^2 + 2x_1 - 4x_2) + \alpha_2 (x_1^2 + x_2^2 - 6x_1 - 4x_2)\\
+-x_2 \le 0\\
+-2x_1 + x_2 \le 0\\
+2x_1 + x_2 \le 4.
+\end{cases}
+\]
+The feasible set $X$ is convex and the objective function of ($P_\alpha$) is strongly convex for any $\alpha = (\alpha_1, \alpha_2) \in \R^2_+$ with $\alpha_1 + \alpha_2 = 1$, so the sets of minima and weak minima coincide (by \cref{thm:scal-convex} and \cref{prop:scal-unique}).
+
+In matrix form, the objectives are $f_1(x) = \frac{1}{2} x^T Q_1 x + c_1^T x$ and $f_2(x) = \frac{1}{2} x^T Q_2 x + c_2^T x$, where
+\[
+Q_1 = Q_2 = \begin{pmatrix} 2 & 0\\ 0 & 2 \end{pmatrix}, \qquad c_1^T = (2, -4), \qquad c_2^T = (-6, -4),
+\]
+and the constraints are $Ax \le b$, where
+\[
+A = \begin{pmatrix} 0 & -1\\ -2 & 1\\ 2 & 1 \end{pmatrix}, \qquad b = (0, 0, 4)^T.
+\]
+The scalarized problem ($P_\alpha$) becomes the quadratic programming problem
+\[
+\begin{cases}
+\min \frac{1}{2} x^T (\alpha_1 Q_1 + \alpha_2 Q_2) x + (\alpha_1 c_1^T + \alpha_2 c_2^T) x\\
+Ax \le b.
+\end{cases}
+\]
+Solving it for $0 \le \alpha_1 \le 1$ we obtain
+\[
+\text{minima} = \text{weak minima} = AB \cup BC,
+\]
+where $A = (0.6, 1.2)$, $B = (1, 2)$, $C = (1.4, 1.2)$.
+\end{example}
+
+\begin{example}
+Consider the nonlinear multiobjective problem of \cref{ex:mo-kkt}:
+\[
+\begin{cases}
+\min (x_1 + x_2,\ -x_1 + x_2)\\
+x_1^2 + x_2^2 - 1 \le 0.
+\end{cases}
+\]
+\begin{enumerate}[label=(\alph*)]
+    \item Find the set of weak minima by means of the scalarization method.
+    \item Find a suitable subset of minima by means of the scalarization method.
+\end{enumerate}
+The scalarized problem ($P_\alpha$) is
+\[
+\begin{cases}
+\min \alpha_1 (x_1 + x_2) + \alpha_2 (-x_1 + x_2)\\
+x_1^2 + x_2^2 - 1 \le 0.
+\end{cases}
+\]
+Since $\alpha_1 + \alpha_2 = 1$, by eliminating $\alpha_2$ we obtain that ($P_\alpha$) is equivalent to the problem
+\[
+\begin{cases}
+\min \alpha_1 (x_1 + x_2) + (1 - \alpha_1)(-x_1 + x_2) = (2\alpha_1 - 1) x_1 + x_2\\
+x_1^2 + x_2^2 - 1 \le 0
+\end{cases}
+\tag{$P_{\alpha_1}$}
+\]
+where $0 \le \alpha_1 \le 1$. This problem can be solved by means of the KKT conditions.
+\end{example}
