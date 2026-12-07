@@ -142,3 +142,61 @@ where $m\varepsilon$ is the \g{optimality gap}.
 \begin{remark}
 As $\varepsilon \to 0$, $f(x_\varepsilon^*) \to v(P)$.
 \end{remark}
+
+\subsubsection{Interpretation via KKT conditions}
+
+The optimality gap bound can also be read in terms of the KKT conditions. The KKT system of the original problem (P) is
+\[
+\begin{cases}
+\displaystyle \nabla f(x) + \sum_{i=1}^{m} \lambda_i \nabla g_i(x) = 0\\
+-\lambda_i\, g_i(x) = 0 & i=1,\dots,m\\
+\lambda \ge 0\\
+g(x) \le 0.
+\end{cases}
+\]
+Notice that $(x_\varepsilon^*, \lambda_\varepsilon^*)$ solves the system
+\[
+\begin{cases}
+\displaystyle \nabla f(x) + \sum_{i=1}^{m} \lambda_i \nabla g_i(x) = 0\\
+-\lambda_i\, g_i(x) = \varepsilon & i=1,\dots,m\\
+\lambda \ge 0\\
+g(x) \le 0,
+\end{cases}
+\]
+which is an approximation of the above KKT system, where the complementarity conditions are relaxed by $\varepsilon$.
+
+\subsection{Logarithmic barrier method}
+
+Since the gap $m\varepsilon$ goes to $0$ with $\varepsilon$, we solve a sequence of barrier problems with decreasing values of $\varepsilon$, and we stop when the gap is smaller than a given tolerance. Each problem is solved starting from the solution of the previous one.
+
+\begin{algorithm}[htbp]
+\caption{Logarithmic barrier method}
+Set tolerance $\delta > 0$, $\tau \in (0,1)$ and $\varepsilon_1 > 0$. Choose $x^0 \in \operatorname{int}(X)$, set $k = 1$\;
+Find the optimal solution $x^k$ of
+\[
+\begin{cases}
+\displaystyle \min f(x) - \varepsilon_k \sum_{i=1}^{m} \log(-g_i(x))\\
+x \in \operatorname{int}(X)
+\end{cases}
+\]
+using $x^{k-1}$ as starting point\;
+\While{$m\,\varepsilon_k \ge \delta$}{
+    $\varepsilon_{k+1} = \tau\, \varepsilon_k$, $k = k + 1$\;
+    Find the optimal solution $x^k$ of the barrier problem with $\varepsilon_k$, using $x^{k-1}$ as starting point\;
+}
+\end{algorithm}
+
+\subsubsection{Choice of starting point}
+
+The method needs a starting point $x^0 \in \operatorname{int}(X)$. In order to find it, we can consider the auxiliary problem
+\[
+\begin{cases}
+\min\limits_{x,s}\ s\\
+g_i(x) \le s & i=1,\dots,m.
+\end{cases}
+\]
+\begin{itemize}
+    \item Take any $\tilde x \in \R^n$ and find $\tilde s > \max_{i=1,\dots,m} g_i(\tilde x)$. Then $(\tilde x, \tilde s)$ is in the interior of the feasible region of the auxiliary problem.
+    \item Find an optimal solution $(x^*, s^*)$ of the auxiliary problem using a barrier method starting from $(\tilde x, \tilde s)$.
+    \item If $s^* < 0$ then $x^* \in \operatorname{int}(X)$, else $\operatorname{int}(X) = \emptyset$.
+\end{itemize}

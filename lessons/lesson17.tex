@@ -1,0 +1,386 @@
+\section{Lesson 17 --- 27/11/2026}
+
+\subsection{Multiobjective optimization problems}
+
+So far we have minimized a single objective function. We now consider problems where several objectives have to be optimized at the same time, which requires a new notion of optimality.
+
+\begin{definition}[Multiobjective optimization problem]
+A \g{multiobjective optimization problem} is defined by
+\[
+\begin{cases}
+\min f(x) = (f_1(x), f_2(x), \dots, f_s(x))\\
+x \in X
+\end{cases}
+\tag{P}
+\]
+where $f : \R^n \to \R^s$, $f(x) = (f_1(x), f_2(x), \dots, f_s(x))$, $X \subseteq \R^n$.
+\end{definition}
+Here $f(x)$ is a vector in $\R^s$, i.e., there are several objectives to be simultaneously optimized. Hence we need to define an order in $\R^s$.
+
+\subsubsection{Pareto order}
+
+Given $x, y \in \R^s$, we say that
+\[
+x \ge y \iff x_i \ge y_i \quad \text{for any } i = 1, \dots, s.
+\]
+This relation is a \g{partial order} in $\R^s$: it is
+\begin{itemize}
+    \item \s{reflexive}: $x \ge x$;
+    \item \s{antisymmetric}: if $x \ge y$ and $y \ge x$ then $x = y$;
+    \item \s{transitive}: if $x \ge y$ and $y \ge z$ then $x \ge z$;
+\end{itemize}
+but it is not a total order: if $x = (1, 5)$ and $y = (4, 2)$ then $x \not\ge y$ and $y \not\ge x$.
+
+\subsubsection{Minimum points for a set of vectors}
+
+Before considering the problem (P), we define the minimum points of a set of vectors with respect to the Pareto order.
+
+\begin{definition}
+Given a subset $A \subseteq \R^s$, we say that
+\begin{itemize}
+    \item $\bar x \in A$ is a \g{Pareto ideal minimum} (or \g{ideal efficient point}) of $A$ if $y \ge \bar x$ for any $y \in A$;
+    \item $\bar x \in A$ is a \g{Pareto minimum} (or \g{efficient point}) of $A$ if there is no $y \in A$, $y \ne \bar x$, such that $\bar x \ge y$ (or, equivalently, there is no $y \in A$ such that $\bar x \ge y$ and $\bar x_j > y_j$ for some $j \in \{1, \dots, s\}$);
+    \item $\bar x \in A$ is a \g{Pareto weak minimum} (or \g{weakly efficient point}) of $A$ if there is no $y \in A$ such that $\bar x > y$, i.e., $\bar x_i > y_i$ for any $i = 1, \dots, s$.
+\end{itemize}
+$\operatorname{IMin}(A)$, $\operatorname{Min}(A)$ and $\operatorname{WMin}(A)$ denote the set of ideal minima, minima and weak minima of $A$, respectively.
+\end{definition}
+
+\begin{remark}
+$\operatorname{IMin}(A) \subseteq \operatorname{Min}(A) \subseteq \operatorname{WMin}(A)$.
+\end{remark}
+
+The three definitions can be written equivalently in terms of the cone $\R^s_+$:
+\begin{itemize}
+    \item $\bar x \in A$ is a Pareto ideal minimum of $A$ if $A \subseteq (\bar x + \R^s_+)$;
+    \item $\bar x \in A$ is a Pareto minimum of $A$ if $A \cap (\bar x - \R^s_+) = \{\bar x\}$;
+    \item $\bar x \in A$ is a Pareto weak minimum of $A$ if $A \cap (\bar x - \operatorname{int}(\R^s_+)) = \emptyset$.
+\end{itemize}
+
+\begin{example}
+Let $A = \{x \in \R^2 : x_1 \ge 0,\ x_2 \ge 0,\ x_1 + x_2 \le 2\}$. For $\bar x = (0,0)$ we have $A \subseteq \bar x + \R^2_+$, so $\bar x$ is an ideal minimum. For $\bar x = (0, a)$ with $0 < a \le 2$, the set $A \cap (\bar x - \R^2_+)$ contains other points of the segment $\{x_1 = 0\}$, but $A \cap (\bar x - \operatorname{int}(\R^2_+)) = \emptyset$. Then
+\[
+\operatorname{IMin}(A) = \operatorname{Min}(A) = \{(0,0)\}, \qquad \operatorname{WMin}(A) = \{x \in A : x_1 = 0 \text{ or } x_2 = 0\}.
+\]
+\end{example}
+
+The previous example is not a coincidence: when an ideal minimum exists, it is the only minimum.
+
+\begin{proposition}
+If $\operatorname{IMin}(A) \ne \emptyset$, then $\operatorname{IMin}(A) = \operatorname{Min}(A) = \{\bar x\}$.
+\end{proposition}
+\begin{proof}
+Let $x^1 \in \operatorname{IMin}(A)$ and assume that there exists $x^2 \in \operatorname{Min}(A)$ with $x^2 \ne x^1$. We notice that:
+\begin{itemize}
+    \item since $x^1 \in \operatorname{IMin}(A)$, then $x^1 \le x^2$;
+    \item since $x^2 \in \operatorname{Min}(A)$, then $x^1 = x^2$,
+\end{itemize}
+a contradiction.
+\end{proof}
+
+\begin{example}
+Let $B = \{x \in \R^2 : 0 \le x_1 \le 3,\ 0 \le x_2 \le 3,\ x_1 + x_2 \ge 2\}$. Then
+\begin{itemize}
+    \item $\operatorname{IMin}(B) = \emptyset$;
+    \item $\operatorname{Min}(B) = \{x \in B : x_1 + x_2 = 2\}$;
+    \item $\operatorname{WMin}(B) = \{x \in B : x_1 = 0 \text{ or } x_2 = 0 \text{ or } x_1 + x_2 = 2\}$.
+\end{itemize}
+\end{example}
+
+We have the following fundamental existence result.
+
+\begin{theorem}\label{thm:mo-exist-set}
+If there exists $\hat x \in A$ such that the set $A \cap (\hat x - \R^s_+)$ is compact, then $\operatorname{Min}(A) \ne \emptyset$.
+\end{theorem}
+
+\subsubsection{Minimum points of a multiobjective optimization problem}
+
+We now apply these notions to the image $f(X)$ of the feasible set.
+
+\begin{definition}
+Given a multiobjective optimization problem
+\[
+\begin{cases}
+\min f(x) = (f_1(x), f_2(x), \dots, f_s(x))\\
+x \in X
+\end{cases}
+\tag{P}
+\]
+\begin{itemize}
+    \item $x^* \in X$ is a \g{Pareto ideal minimum} of (P) if $f(x^*)$ is a Pareto ideal minimum of $f(X)$, i.e., $f(x) \ge f(x^*)$ for any $x \in X$;
+    \item $x^* \in X$ is a \g{Pareto minimum} of (P) if $f(x^*)$ is a Pareto minimum of $f(X)$, i.e., if there is no $x \in X$ such that
+    \[
+    \begin{aligned}
+    f_i(x^*) &\ge f_i(x) && \text{for any } i = 1, \dots, s,\\
+    f_j(x^*) &> f_j(x) && \text{for some } j \in \{1, \dots, s\};
+    \end{aligned}
+    \]
+    \item $x^* \in X$ is a \g{Pareto weak minimum} of (P) if $f(x^*)$ is a Pareto weak minimum of $f(X)$, i.e., if there is no $x \in X$ such that
+    \[
+    f_i(x^*) > f_i(x) \quad \text{for any } i = 1, \dots, s.
+    \]
+\end{itemize}
+\end{definition}
+
+\begin{example}
+Consider
+\[
+\begin{cases}
+\min (x_1 - x_2,\ -2x_1 + x_2)\\
+x_1 \le 1\\
+-x_1 \le 0\\
+-x_1 + x_2 \le 2\\
+2x_1 - x_2 \le 0.
+\end{cases}
+\tag{P}
+\]
+The image is $f(X) = \{(y_1, y_2) : y_1 = x_1 - x_2,\ y_2 = -2x_1 + x_2,\ x \in X\}$. We obtain $x_1 = -y_1 - y_2$ and $x_2 = -2y_1 - y_2$, hence
+\[
+f(X) = \{(y_1, y_2) : -y_1 - y_2 \le 1,\ y_1 + y_2 \le 0,\ -y_1 \le 2,\ -y_2 \le 0\}.
+\]
+$\operatorname{IMin}(f(X)) = \emptyset$ and $\operatorname{Min}(f(X)) = \{y \in f(X) : -y_1 - y_2 = 1\}$, thus
+\[
+\{\text{minima of (P)}\} = \{x \in X : -x_1 + x_2 + 2x_1 - x_2 = 1\} = \{x \in X : x_1 = 1\}.
+\]
+$\operatorname{WMin}(f(X)) = \{y \in f(X) : -y_1 - y_2 = 1 \text{ or } y_1 = -2 \text{ or } y_2 = 0\}$, thus
+\[
+\{\text{weak minima of (P)}\} = \{x \in X : x_1 = 1 \text{ or } x_1 - x_2 = -2 \text{ or } -2x_1 + x_2 = 0\}.
+\]
+We explicitly obtain
+\[
+\text{minima of (P)} = \left\{(x_1, x_2) :
+\begin{cases}
+x_1 = 1\\
+-x_1 \le 0\\
+-x_1 + x_2 \le 2\\
+2x_1 - x_2 \le 0
+\end{cases}
+\right\}
+\]
+and
+\[
+\text{weak minima of (P)} = \left\{(x_1, x_2) :
+\begin{cases}
+x_1 = 1\\
+-x_1 \le 0\\
+-x_1 + x_2 \le 2\\
+2x_1 - x_2 \le 0
+\end{cases}
+\right\}
+\cup
+\left\{(x_1, x_2) :
+\begin{cases}
+x_1 \le 1\\
+-x_1 \le 0\\
+-x_1 + x_2 = 2\\
+2x_1 - x_2 \le 0
+\end{cases}
+\right\}
+\cup
+\left\{(x_1, x_2) :
+\begin{cases}
+x_1 \le 1\\
+-x_1 \le 0\\
+-x_1 + x_2 \le 2\\
+2x_1 - x_2 = 0
+\end{cases}
+\right\}.
+\]
+\end{example}
+
+\begin{remark}
+If (P) is a multiobjective linear problem, then $\operatorname{Min}(P)$ and $\operatorname{WMin}(P)$ are unions of faces of the polyhedron $X$.
+\end{remark}
+
+\subsection{Existence results}
+
+As in the single objective case, we look for conditions on $f$ and $X$ that guarantee the existence of a minimum. They all follow from \cref{thm:mo-exist-set}.
+
+\begin{theorem}
+If $f_i$ is continuous for any $i = 1, \dots, s$ and $X$ is compact, then there exists a minimum of (P).
+\end{theorem}
+\begin{proof}
+It is an immediate consequence of \cref{thm:mo-exist-set}. Indeed, since $f$ is continuous and $X$ is compact, then $f(X)$ is a compact set.
+\end{proof}
+
+\begin{theorem}
+If $f_i$ is continuous for any $i = 1, \dots, s$, $X$ is closed and there exist $v \in \R$ and $j \in \{1, \dots, s\}$ such that the sublevel set
+\[
+\{x \in X : f_j(x) \le v\}
+\]
+is nonempty and bounded, then there exists a minimum of (P).
+\end{theorem}
+\begin{proof}
+It is a further consequence of \cref{thm:mo-exist-set}. We need to prove that there exists $\hat y \in f(X)$ such that
+\[
+S_{\hat y} := f(X) \cap (\hat y - \R^s_+)
+\]
+is compact, so that $\operatorname{Min}(f(X)) \ne \emptyset$.
+
+Set $\hat y_j = f_j(x)$ for some $x$ in the sublevel set $\{x \in X : f_j(x) \le v\}$ and $\hat y_i = f_i(x)$ for $i \ne j$. Consider the subset $B$ of $X$ such that $f(B) = S_{\hat y}$, i.e.,
+\[
+B := \{x \in X : f(x) \in S_{\hat y}\} = \{x \in X : f(x) \le \hat y\},
+\]
+or, equivalently, the solution set of the system
+\[
+\begin{cases}
+f_1(x) \le \hat y_1\\
+\quad\vdots\\
+f_s(x) \le \hat y_s\\
+x \in X.
+\end{cases}
+\]
+By the continuity and compactness assumptions, the closed subset $\{x \in X : f_j(x) \le \hat y_j\} \subseteq \{x \in X : f_j(x) \le v\}$ is compact. Moreover, since $f$ is continuous, $B$ is compact too, being a closed subset of the compact set $\{x \in X : f_j(x) \le \hat y_j\}$, and consequently $f(B) = S_{\hat y}$ is compact, which completes the proof.
+\end{proof}
+
+\begin{corollary}
+If $f_i$ is continuous for any $i = 1, \dots, s$, $X$ is closed and $f_j$ is coercive for some $j \in \{1, \dots, s\}$, then there exists a minimum of (P).
+\end{corollary}
+
+\begin{example}
+Consider the multiobjective problem
+\[
+\begin{cases}
+\min \left(x_1 + x_2^2,\ (x_1 - 1)^2 + (x_2 - 1)^2\right)\\
+x \in X := \R^2_+.
+\end{cases}
+\]
+The objectives are continuous, $X$ is closed and $f_2$ is coercive, hence by the corollary there exists a minimum.
+\end{example}
+
+\subsection{Optimality conditions}
+
+To check whether a given feasible point is a minimum or a weak minimum, we can solve an auxiliary scalar optimization problem.
+
+\begin{theorem}\label{thm:mo-aux-min}
+$x^* \in X$ is a minimum of (P) if and only if the auxiliary optimization problem
+\[
+\begin{cases}
+\displaystyle \max \sum_{i=1}^{s} \varepsilon_i\\
+f_i(x) + \varepsilon_i \le f_i(x^*) & \forall\, i = 1, \dots, s\\
+x \in X\\
+\varepsilon \ge 0
+\end{cases}
+\]
+has optimal value equal to $0$.
+\end{theorem}
+\begin{proof}
+Let $(\bar x, \bar\varepsilon)$ be an optimal solution of the auxiliary problem. Assume that $x^*$ is a minimum of (P) and the optimal value $\sum_{i=1}^{s} \bar\varepsilon_i > 0$. Then there exists $j \in \{1, \dots, s\}$ such that $\bar\varepsilon_j > 0$ and
+\[
+\begin{aligned}
+f_i(x^*) &\ge f_i(\bar x) && \text{for any } i = 1, \dots, s,\\
+f_j(x^*) &\ge f_j(\bar x) + \bar\varepsilon_j > f_j(\bar x),
+\end{aligned}
+\]
+which contradicts that $x^*$ is a minimum of (P).
+
+Conversely, assume that the optimal value $\sum_{i=1}^{s} \bar\varepsilon_i = 0$ and $x^*$ is not a minimum of (P). Then for some $x \in X$
+\[
+\begin{aligned}
+f_i(x^*) &\ge f_i(x) && \text{for any } i = 1, \dots, s,\\
+f_j(x^*) &> f_j(x) && \text{for some } j \in \{1, \dots, s\}.
+\end{aligned}
+\]
+Setting $\varepsilon_j = f_j(x^*) - f_j(x) > 0$ and $\varepsilon_i = 0$ for $i \ne j$, the solution $(x, \varepsilon)$ is feasible for the auxiliary problem and $\sum_{i=1}^{s} \varepsilon_i > 0$, which contradicts that the optimal value is zero.
+\end{proof}
+
+\begin{theorem}\label{thm:mo-aux-wmin}
+$x^* \in X$ is a weak minimum of (P) if and only if the auxiliary optimization problem
+\[
+\begin{cases}
+\max v\\
+v \le \varepsilon_i & \forall\, i = 1, \dots, s\\
+f_i(x) + \varepsilon_i \le f_i(x^*) & \forall\, i = 1, \dots, s\\
+x \in X\\
+\varepsilon \ge 0
+\end{cases}
+\]
+has optimal value equal to $0$.
+\end{theorem}
+
+\begin{example}
+Consider the linear multiobjective problem
+\[
+\begin{cases}
+\min (x_1 + 2x_2 - 3x_3,\ -x_1 - x_2 - x_3,\ -4x_1 - 2x_2 + x_3)\\
+x_1 + x_2 + x_3 \le 10\\
+x_3 \le 5\\
+x_1, x_2, x_3 \ge 0.
+\end{cases}
+\]
+\begin{enumerate}[label=(\alph*)]
+    \item Check if the point $x^* = (5, 0, 5)$ is a weak minimum by solving the corresponding auxiliary problem.
+    \item Check if $x^* = (5, 0, 5)$ is a minimum by solving the corresponding auxiliary problem.
+\end{enumerate}
+
+(a) We have $f(x^*) = (-10, -10, -15)^T$ and, by \cref{thm:mo-aux-wmin}, the corresponding auxiliary problem is
+\[
+\begin{cases}
+\max v\\
+v \le \varepsilon_i, & i = 1, 2, 3\\
+x_1 + 2x_2 - 3x_3 + \varepsilon_1 \le -10\\
+-x_1 - x_2 - x_3 + \varepsilon_2 \le -10\\
+-4x_1 - 2x_2 + x_3 + \varepsilon_3 \le -15\\
+x_1 + x_2 + x_3 \le 10\\
+x_3 \le 5\\
+x_1, x_2, x_3 \ge 0,\ \varepsilon_1, \varepsilon_2, \varepsilon_3 \ge 0.
+\end{cases}
+\]
+We solve it with MATLAB (\texttt{linprog}). In matrix form the problem can be written as
+\[
+\begin{cases}
+-\min -v\\
+A \begin{pmatrix} x\\ \varepsilon\\ v \end{pmatrix} \le b\\
+x \ge 0,\ \varepsilon \ge 0
+\end{cases}
+\]
+where
+\[
+A = \begin{pmatrix}
+0 & 0 & 0 & -1 & 0 & 0 & 1\\
+0 & 0 & 0 & 0 & -1 & 0 & 1\\
+0 & 0 & 0 & 0 & 0 & -1 & 1\\
+1 & 2 & -3 & 1 & 0 & 0 & 0\\
+-1 & -1 & -1 & 0 & 1 & 0 & 0\\
+-4 & -2 & 1 & 0 & 0 & 1 & 0\\
+1 & 1 & 1 & 0 & 0 & 0 & 0\\
+0 & 0 & 1 & 0 & 0 & 0 & 0
+\end{pmatrix},
+\qquad
+b = \begin{pmatrix} 0\\ 0\\ 0\\ -10\\ -10\\ -15\\ 10\\ 5 \end{pmatrix}.
+\]
+The optimal solution is $(5, 0, 5, 0, 0, 0, 0)$ and the optimal value is $0$, hence $x^*$ is a weak minimum.
+
+(b) By \cref{thm:mo-aux-min}, the corresponding auxiliary problem is
+\[
+\begin{cases}
+\max \varepsilon_1 + \varepsilon_2 + \varepsilon_3\\
+x_1 + 2x_2 - 3x_3 + \varepsilon_1 \le -10\\
+-x_1 - x_2 - x_3 + \varepsilon_2 \le -10\\
+-4x_1 - 2x_2 + x_3 + \varepsilon_3 \le -15\\
+x_1 + x_2 + x_3 \le 10\\
+x_3 \le 5\\
+x_1, x_2, x_3 \ge 0,\ \varepsilon_1, \varepsilon_2, \varepsilon_3 \ge 0.
+\end{cases}
+\]
+In matrix form the problem can be written as
+\[
+\begin{cases}
+-\min -\varepsilon_1 - \varepsilon_2 - \varepsilon_3\\
+A \begin{pmatrix} x\\ \varepsilon \end{pmatrix} \le b\\
+x \ge 0,\ \varepsilon \ge 0
+\end{cases}
+\]
+where
+\[
+A = \begin{pmatrix}
+1 & 2 & -3 & 1 & 0 & 0\\
+-1 & -1 & -1 & 0 & 1 & 0\\
+-4 & -2 & 1 & 0 & 0 & 1\\
+1 & 1 & 1 & 0 & 0 & 0\\
+0 & 0 & 1 & 0 & 0 & 0
+\end{pmatrix},
+\qquad
+b = \begin{pmatrix} -10\\ -10\\ -15\\ 10\\ 5 \end{pmatrix}.
+\]
+The optimal solution is $(5, 0, 5, 0, 0, 0)$ and the optimal value is $0$, hence $x^*$ is a minimum.
+\end{example}
